@@ -1,0 +1,53 @@
+name: crDroid 17 peridot build attempt
+on:
+  push:
+    paths:
+      - '.github/workflows/peridot.yml'
+      - 'manifests/**'
+      - 'scripts/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check sources and free resources
+        id: preflight
+        run: |
+          python3 scripts/preflight.py
+          python3 -c 'import json; r=json.load(open("preflight.json")); print("ready=" + str(r["sources_ready"] and r["resources_ready"]).lower())' >> "$GITHUB_OUTPUT"
+      - name: Build unchanged upstream ROM if resources are sufficient
+        id: build
+        if: steps.preflight.outputs.ready == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses6 libncurses-dev libsdl1.2-dev libssl-dev libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev
+          mkdir -p "$RUNNER_TEMP/bin" "$GITHUB_WORKSPACE/rom"
+          curl --fail --location --retry 3 https://storage.googleapis.com/git-repo-downloads/repo -o "$RUNNER_TEMP/bin/repo"
+          chmod +x "$RUNNER_TEMP/bin/repo"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          export ROM_WORKSPACE="$GITHUB_WORKSPACE/rom"
+          bash scripts/build.sh
+      - name: Summarize actual prerequisites
+        if: always()
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: |
+          echo '## crDroid Android 17 / peridot' >> "$GITHUB_STEP_SUMMARY"
+          df -h . >> "$GITHUB_STEP_SUMMARY"
+          free -h >> "$GITHUB_STEP_SUMMARY"
+          if [ -f preflight.json ]; then
+            python3 -c 'import json; r=json.load(open("preflight.json")); print("Sources:", "OK" if r["sources_ready"] else "not ready"); print("Full ROM resources:", "OK" if r["resources_ready"] else "insufficient")' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "Build outcome: $BUILD_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peridot-build-report
+          path: |
+            preflight.json
+            results/
+          if-no-files-found: warn

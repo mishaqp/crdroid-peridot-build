@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <project name="crdroidandroid/android_device_xiaomi_peridot" path="device/xiaomi/peridot" revision="refs/heads/17.0" remote="crdroid" />
+  <project name="crdroidandroid/android_hardware_xiaomi_peridot" path="hardware/xiaomi" revision="refs/heads/17.0" remote="crdroid" />
+  <project name="crdroidandroid/android_kernel_xiaomi_sm8635" path="kernel/xiaomi/sm8635" revision="refs/heads/17.0" remote="crdroid" />
+  <project name="crdroidandroid/android_kernel_xiaomi_sm8635-devicetrees" path="kernel/xiaomi/sm8635-devicetrees" revision="refs/heads/17.0" remote="crdroid" />
+  <project name="crdroidandroid/android_kernel_xiaomi_sm8635-modules" path="kernel/xiaomi/sm8635-modules" revision="refs/heads/17.0" remote="crdroid" />
+  <project name="crdroidandroid/proprietary_vendor_xiaomi_miuicamera" path="vendor/xiaomi/peridot-miuicamera" revision="refs/heads/17.0-peridot" remote="crdroid-gitlab" />
+  <project name="crdroidandroid/android_device_xiaomi_miuicamera" path="device/xiaomi/peridot-miuicamera" revision="refs/heads/17.0-peridot" remote="crdroid-gitlab" />
+  <project name="crdroidandroid/proprietary_vendor_xiaomi_peridot" path="vendor/xiaomi/peridot" revision="refs/heads/17.0" remote="crdroid" />
+</manifest>
